@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    name: unit tests (no field solver)
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: System libraries for gmsh
+        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1
+      - name: Install
+        run: pip install -e ".[test]" scqubits
+      - name: Unit tests
+        run: pytest -m "not elmer" -q
+
+  field-solver:
+    name: field-solver validation (gmsh + Elmer)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install Elmer (official PPA) and gmsh libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1
+          sudo add-apt-repository -y ppa:elmer-csc-ubuntu/elmer-csc-ppa
+          sudo apt-get update
+          sudo apt-get install -y elmerfem-csc
+      - name: Install
+        run: pip install -e ".[test]"
+      - name: Analytic benchmark and physics checks
+        run: pytest -m elmer -q --durations=10

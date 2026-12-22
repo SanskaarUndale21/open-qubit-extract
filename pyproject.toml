@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-qubit-extract"
+version = "0.1.0"
+description = "Open-source capacitance extraction, qubit-parameter tuning and design-for-yield for superconducting quantum chips"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "shapely>=2.0",
+    "gmsh>=4.11",
+]
+
+[project.optional-dependencies]
+metal = ["qiskit-metal==0.1.5"]
+plot = ["matplotlib>=3.7"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["oqe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["elmer: needs ElmerSolver/ElmerGrid (field-solver integration test)"]
