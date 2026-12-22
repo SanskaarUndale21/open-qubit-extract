@@ -13,26 +13,29 @@ directly, with no end-effect correction. ε_r = 11.45, ground planes 300 µm
 wide, substrate 500 µm thick. Three uniformly refined meshes per case, edge
 size h = (min(w,s)/6) × {2, 1.41, 1}, quadratic elements.
 
-| w / s (µm) | volume sizing | analytic (pF/m) | finest mesh | error | Richardson limit | error | observed p |
-|---|---|---|---|---|---|---|---|
-| 10 / 6 | surface | 163.50 | 166.56 | +1.87 % | 161.66 | −1.13 % | 0.73 |
-| 10 / 6 | field   | 163.50 | 166.30 | +1.72 % | 164.21 | +0.44 % | 1.29 |
-| 15 / 9 | surface | 163.50 | 166.66 | +1.93 % | 164.05 | +0.33 % | 1.23 |
-| 15 / 9 | field   | 163.50 | 166.30 | +1.72 % | 164.14 | +0.39 % | 1.26 |
-| 20 / 4 | surface | 222.54 | 225.31 | +1.24 % | 222.59 | +0.02 % | 1.05 |
-| 20 / 4 | field   | 222.54 | 225.14 | +1.17 % | 223.02 | +0.22 % | 1.22 |
+| w / s (µm) | volume sizing | analytic (pF/m) | finest mesh | error | Richardson limit (p = 1) | error | error bar | observed p |
+|---|---|---|---|---|---|---|---|---|
+| 10 / 6 | surface | 163.50 | 166.52 | +1.85 % | 163.03 | −0.29 % | ±0.84 % | 0.92 |
+| 10 / 6 | field   | 163.50 | 166.38 | +1.76 % | 163.61 | +0.07 % | ±0.67 % | 1.21 |
+| 15 / 9 | surface | 163.50 | 166.72 | +1.97 % | 163.39 | −0.06 % | ±0.80 % | 1.16 |
+| 15 / 9 | field   | 163.50 | 166.39 | +1.77 % | 163.48 | −0.01 % | ±0.70 % | 0.91 |
+| 20 / 4 | surface | 222.54 | 225.26 | +1.22 % | 222.39 | −0.06 % | ±0.51 % | 1.11 |
+| 20 / 4 | field   | 222.54 | 225.14 | +1.17 % | 222.41 | −0.05 % | ±0.48 % | 1.17 |
 
 What this shows:
 
 * FEM capacitance converges **from above** (an energy upper bound) on every
   mesh, as theory requires.
-* The observed order is p ≈ 1, as expected for the r^{1/2} field singularity
-  at a thin-film edge.
-* The extrapolated values fall within ±0.5 % of the exact result in five of
-  six cases. The worst case is −1.1 %, from the faster "surface" sizing on the
-  10/6 µm line, whose sequence had not quite reached the asymptotic regime
-  (p = 0.73). The "field" sizing is more consistent (+0.2 to +0.4 %) at some
-  extra meshing cost.
+* The observed order is close to the theoretical p = 1 (0.9–1.2) for the
+  r^{1/2} field singularity at a thin-film edge.
+* With the theoretical order, every extrapolated value lies within **0.3 %**
+  of the exact result (five of six within 0.07 %), and the error bar brackets
+  the exact value in every case.
+* An earlier version fitted p from the three levels instead. On a machine
+  with a different core count (CI), gmsh's multithreaded mesher produced
+  slightly different meshes, and the fitted-p extrapolation moved by up to
+  1.5 %. Fixing p = 1 removed that sensitivity. This is why the theoretical
+  order is the default.
 
 ## 2. Physics checks on every extraction
 
@@ -58,18 +61,21 @@ uses three levels, h = 8, 5.7 and 4 µm.
 
 | quantity | finest mesh (standard) | limit, standard | limit, corner-refined | agreement |
 |---|---|---|---|---|
-| C_Σ (fF) | 62.36 | 61.88 ± 0.48 | 61.78 ± 0.48 | 0.16 % |
-| E_C/h (MHz) | 310.6 | 313.1 ± 2.5 | 313.6 ± 2.5 | 0.16 % |
-| pad–pad mutual (fF) | 35.38 | 35.05 ± 0.33 | 34.93 ± 0.38 | 0.33 % |
-| coupling β | 0.0898 | 0.0868 ± 0.003 | 0.0886 ± 0.0008 | 2.1 % |
+| C_Σ (fF) | 62.37 | 60.40 ± 0.78 | 60.60 ± 0.67 | 0.3 % |
+| E_C/h (MHz) | 310.6 | 320.2 ± 3.8 | 319.3 ± 3.3 | 0.3 % |
+| pad–pad mutual (fF) | 35.38 | 33.90 ± 0.59 | 34.04 ± 0.52 | 0.4 % |
+| coupling β | 0.0899 | 0.0877 ± 0.0009 | 0.0878 ± 0.0007 | 0.1 % |
 
 Each converged extraction (three meshes, up to about 120 k second-order
-tetrahedra) takes **about 46 s on 8 cores**.
+tetrahedra) takes **about 40 s on 8 cores**.
 
-**What to quote:** E_C = 313 ± 3 MHz for this geometry. Across all the mesh
-settings tried while developing the tool, the converged E_C stayed within
-311-320 MHz. A conservative uncertainty for a careful extraction is therefore
-about 1-2 %, and a single fine mesh reads about 1 % low in E_C.
+**What to quote:** E_C = 320 ± 4 MHz for this geometry. Caveat: the observed
+order on this layout is about 2.3–2.5, above the theoretical 1. This suggests
+the coarsest level (h = 8 µm, close to the 10/6 µm CPW stub's dimensions) is
+pre-asymptotic. If that apparent order were trusted, the limit would be about
+313 MHz. An earlier run with finer volume meshes showed an observed order of
+about 0.8 and also gave about 320 MHz, which supports the p = 1 estimate. A
+single fine mesh (h = 4 µm) reads about 3 % low in E_C.
 
 ## 4. Lumped-model formulas
 

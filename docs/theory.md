@@ -50,21 +50,28 @@ identity C(a∪b) = C_aa + C_bb + 2 C_ab.
 
 ### Discretisation error and Richardson extrapolation
 
-FEM capacitance is an upper bound that converges from above. The field is
-singular at the edges of a thin sheet (φ ~ r^{1/2}), so the energy error falls
-as roughly h^p with p ≈ 1 for straight edges, and lower near corners.
-`extract_converged` solves on three uniformly refined meshes h₁ > h₂ > h₃,
-fits
+FEM capacitance is an energy upper bound, so it converges from above. At the
+edge of a thin conducting sheet the potential behaves as φ ~ r^{1/2}, which
+makes the energy (capacitance) error **first order** in the element size:
+Q(h) ≈ Q₀ + a h. `extract_converged` solves on three uniformly refined meshes
+(h, 1.41h, 2h) and
 
-```
-Q(h) = Q₀ + a h^p
-```
+* **extrapolates with the theoretical order p = 1** from the two finest levels:
+  `Q₀ = Q₃ − (Q₂ − Q₃)/(r − 1)`, with r = h₂/h₃. This is linear in the data,
+  so the extrapolated matrix stays exactly symmetric;
+* **attaches an error bar for the order uncertainty**: the change in Q₀ as p
+  varies over [0.75, 1.5], which covers the lower order near corners and the
+  higher order of smooth regions;
+* **reports the observed order** from all three levels, as a diagnostic.
 
-and returns Q₀. Derived quantities (E_C, β, ...) are extrapolated directly
-from their per-level values (`ConvergedCapacitance.extrapolate`), because
-different matrix entries converge at different rates. If the sequence is not
-monotone, or the fitted p lies outside [0.3, 4], the result is reported as
-not extrapolated, with a conservative error bar.
+Why not fit p? With three levels this close together, small mesh-to-mesh
+differences (for example from gmsh's multithreaded mesher on machines with
+different core counts) change the fitted p a lot. On the analytic CPW
+benchmark, fitted-p extrapolation moved by up to 1.5 % between machines,
+whereas fixed-p extrapolation stayed within 0.2 % of the exact value.
+
+Derived quantities (E_C, β, ...) are evaluated on each level and extrapolated
+as scalars (`ConvergedCapacitance.extrapolate`).
 
 ## 2. From capacitances to the transmon Hamiltonian (lumped-oscillator model)
 

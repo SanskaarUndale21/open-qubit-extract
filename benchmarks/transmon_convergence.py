@@ -55,7 +55,7 @@ for fam, base in families.items():
         "n_tets": [lv.info["n_tets"] for lv in conv.levels],
         "wall_s": round(time.time() - t, 1),
         **{k: dict(levels=e.levels, value=e.value, error=e.error, order_p=e.order_p,
-                   extrapolated=e.extrapolated) for k, e in est.items()},
+                   finest=e.finest) for k, e in est.items()},
     }
     print(f"[{fam}] {result[fam]['wall_s']} s, tets {result[fam]['n_tets']}")
     for k, e in est.items():
@@ -80,7 +80,7 @@ for ax, (key, label) in zip(axes, [("ec_MHz", "E_C / h (MHz)"), ("beta", "coupli
         ax.errorbar([0], [r[key]["value"]], yerr=[r[key]["error"]], fmt="s", color=colors[fam],
                     capsize=4, ms=7)
     ax.set_xlim(-0.5, 8.6)
-    ax.set_xlabel("edge element size h (µm)   [h = 0: Richardson limit]")
+    ax.set_xlabel("edge element size h (µm)   [h = 0: Richardson limit, p = 1]")
     ax.set_ylabel(label)
     ax.grid(alpha=0.3)
 axes[0].legend(fontsize=9)

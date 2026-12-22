@@ -43,8 +43,8 @@ On a headless machine, prefix scripts with `QT_QPA_PLATFORM=offscreen`.
 | goal | settings | time (default TransmonPocket, 8 cores) |
 |---|---|---|
 | fast tuning loop | `MeshOptions(min_size=6)` | ~10-15 s |
-| single good estimate | `MeshOptions(min_size=4)` (default) | ~20 s, ≈1 % low in E_C |
-| number for a paper | `extract_converged(..., MeshOptions(min_size=4))` + `.extrapolate(...)` | ~45 s, with error bar |
+| single good estimate | `MeshOptions(min_size=4)` (default) | ~20 s, E_C ≈3 % low |
+| number for a paper | `extract_converged(..., MeshOptions(min_size=4))` + `.extrapolate(...)` | ~40 s, with error bar |
 
 `volume_sizing="field"` evaluates the size field in 3D. It meshes more slowly,
-but was slightly more consistent on the analytic benchmark.
+but was slightly more accurate on the analytic benchmark.

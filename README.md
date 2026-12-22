@@ -50,13 +50,14 @@ flowchart LR
 The coplanar waveguide (CPW) has an exact conformal-mapping capacitance. FEM converges from above, and the
 three-level Richardson limit lands on the analytic value:
 
-| CPW w / s | analytic | finest mesh | Richardson limit (error) |
+| CPW w / s | analytic | finest mesh | Richardson limit (error vs exact) |
 |---|---|---|---|
-| 10 / 6 µm | 163.50 pF/m | +1.7 % | 164.21 pF/m (**+0.44 %**) |
-| 15 / 9 µm | 163.50 pF/m | +1.7 % | 164.14 pF/m (**+0.39 %**) |
-| 20 / 4 µm | 222.54 pF/m | +1.2 % | 223.02 pF/m (**+0.22 %**) |
+| 10 / 6 µm | 163.50 pF/m | +1.8 % | 163.03 – 163.61 pF/m (**−0.29 % … +0.07 %**) |
+| 15 / 9 µm | 163.50 pF/m | +1.8 % | 163.39 – 163.48 pF/m (**−0.06 % … −0.01 %**) |
+| 20 / 4 µm | 222.54 pF/m | +1.2 % | 222.39 – 222.41 pF/m (**−0.06 % … −0.05 %**) |
 
-(3D-field volume sizing. The faster surface sizing ranges from −1.1 % to +0.3 %; see [docs/validation.md](docs/validation.md).)
+(Ranges cover both volume-meshing strategies. Each extrapolated value carries a ±0.5–0.8 % order-uncertainty error
+bar, which brackets the exact result in every case. Details: [docs/validation.md](docs/validation.md).)
 
 ![CPW validation](images/cpw_validation.png)
 
@@ -67,25 +68,28 @@ The test suite also checks the physics of every extraction:
 - The serial (charge) and MPI (energy) methods agree.
 
 ### A real Qiskit Metal transmon
-The default `TransmonPocket` with one coupling pad, from layout to Hamiltonian in about 46 s on 8 cores:
+The default `TransmonPocket` with one coupling pad, from layout to Hamiltonian in about 40 s on 8 cores:
 
 | quantity | finest mesh | Richardson limit | independent mesh family | agreement |
 |---|---|---|---|---|
-| C_Σ | 62.36 fF | 61.88 ± 0.48 fF | 61.78 ± 0.48 fF | 0.16 % |
-| **E_C / h** | 310.6 MHz | **313.1 ± 2.5 MHz** | 313.6 ± 2.5 MHz | 0.16 % |
-| pad–pad mutual | 35.38 fF | 35.05 ± 0.33 fF | 34.93 ± 0.38 fF | 0.33 % |
-| coupling β | 0.0898 | 0.087 ± 0.003 | 0.0886 ± 0.0008 | 2 % |
+| C_Σ | 62.37 fF | 60.40 ± 0.78 fF | 60.60 ± 0.67 fF | 0.3 % |
+| **E_C / h** | 310.6 MHz | **320.2 ± 3.8 MHz** | 319.3 ± 3.3 MHz | 0.3 % |
+| pad–pad mutual | 35.38 fF | 33.90 ± 0.59 fF | 34.04 ± 0.52 fF | 0.4 % |
+| coupling β | 0.0899 | 0.0877 ± 0.0009 | 0.0878 ± 0.0007 | 0.1 % |
 
-Junction for a 5.000 GHz qubit: **L_J = 14.3 nH** (example 01).
+Junction for a 5.000 GHz qubit: **L_J ≈ 14.3 nH** (example 01).
 
 ![Transmon convergence](images/transmon_convergence.png)
 
 ### Automatic geometry tuning
-Target E_C = 270 MHz: the tuner adjusts the pad width, and a converged extraction confirms the result.
+Target: a **converged** E_C of 270 MHz. The tuner works on a fast mesh, measures that mesh's systematic offset with
+one converged extraction, re-tunes against the corrected target, and verifies the result:
 
-The tuner hit E_C = 270.2 MHz in **3 field solves** (pad width 455 → 520 → 526.25 µm) on a fast tuning mesh. A
-converged extraction at the final width gives 274.9 ± 1.9 MHz, so the fast mesh reads 1.7 % low. The example reports
-this offset so it can be corrected with one more step.
+| step | pad width | E_C |
+|---|---|---|
+| pass 1 (3 fast solves) | 526.3 µm | 270.1 MHz on the fast mesh → 280.9 ± 3.1 MHz converged (offset −10.8 MHz) |
+| pass 2 (3 fast solves) | 551.7 µm | 259.1 MHz on the fast mesh |
+| **final check** | **551.7 µm** | **269.2 ± 3.0 MHz converged** (target 270) |
 
 ![Tuning](images/tuning.png)
 
@@ -155,9 +159,11 @@ Without Qiskit Metal, build a `Layout` from shapely polygons directly (see `test
 
 ## Accuracy and limitations
 
-- **Accuracy.** Converged values carry a Richardson error estimate. On the analytic CPW benchmark the extrapolated
-  error is below 1%. On the transmon, independent mesh strategies agree to about 1-2%, which is the honest
-  uncertainty to quote. A single fine mesh (h = 4 µm) sits about 3% high, because FEM capacitance is an upper bound.
+- **Accuracy.** Converged values carry a Richardson error bar. On the analytic CPW benchmark every extrapolated value
+  is within 0.3 % of the exact result. On the transmon, two independent mesh families agree to 0.3 %. Allowing
+  for the convergence-order caveat in [docs/validation.md](docs/validation.md), about 1–2 % is the honest
+  uncertainty to quote. A single fine mesh (h = 4 µm) reads capacitances about 3 % high, because FEM is an upper
+  bound, so E_C reads about 3 % low. Use `extract_converged` for numbers you publish.
 - **Electrostatics only.** This tool gives capacitances, so the lumped-oscillator parameters. It does not give
   eigenmodes, radiative loss or participation ratios (EPR). An eigenmode backend (e.g. AWS Palace) is the natural
   next step; see the roadmap.
